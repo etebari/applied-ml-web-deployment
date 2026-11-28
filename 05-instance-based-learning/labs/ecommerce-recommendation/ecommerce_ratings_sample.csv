@@ -1,0 +1,170 @@
+customer_id,product_id,product_name,category,rating
+CUST-01,P01,Wireless Headphones,Electronics,5
+CUST-01,P02,Mechanical Keyboard,Electronics,5
+CUST-01,P05,Laptop Stand,Electronics,4
+CUST-01,P09,Insulated Mug,Home & Kitchen,3
+CUST-02,P01,Wireless Headphones,Electronics,5
+CUST-02,P03,Gaming Mouse,Electronics,5
+CUST-02,P04,USB-C Hub,Electronics,4
+CUST-02,P05,Laptop Stand,Electronics,4
+CUST-02,P06,Espresso Machine,Home & Kitchen,4
+CUST-02,P10,Air Fryer,Home & Kitchen,3
+CUST-02,P14,Smart Water Bottle,Fitness,3
+CUST-03,P01,Wireless Headphones,Electronics,4
+CUST-03,P02,Mechanical Keyboard,Electronics,5
+CUST-03,P03,Gaming Mouse,Electronics,5
+CUST-03,P04,USB-C Hub,Electronics,5
+CUST-03,P08,Milk Frother,Home & Kitchen,2
+CUST-03,P09,Insulated Mug,Home & Kitchen,3
+CUST-04,P01,Wireless Headphones,Electronics,5
+CUST-04,P02,Mechanical Keyboard,Electronics,5
+CUST-04,P03,Gaming Mouse,Electronics,4
+CUST-04,P04,USB-C Hub,Electronics,5
+CUST-04,P05,Laptop Stand,Electronics,5
+CUST-04,P07,Coffee Grinder,Home & Kitchen,3
+CUST-04,P08,Milk Frother,Home & Kitchen,4
+CUST-04,P11,Yoga Mat,Fitness,2
+CUST-05,P01,Wireless Headphones,Electronics,4
+CUST-05,P02,Mechanical Keyboard,Electronics,5
+CUST-05,P03,Gaming Mouse,Electronics,5
+CUST-05,P04,USB-C Hub,Electronics,5
+CUST-05,P05,Laptop Stand,Electronics,4
+CUST-05,P06,Espresso Machine,Home & Kitchen,2
+CUST-05,P15,Dumbbell Set,Fitness,1
+CUST-06,P01,Wireless Headphones,Electronics,5
+CUST-06,P03,Gaming Mouse,Electronics,5
+CUST-06,P05,Laptop Stand,Electronics,5
+CUST-06,P10,Air Fryer,Home & Kitchen,2
+CUST-06,P14,Smart Water Bottle,Fitness,2
+CUST-07,P01,Wireless Headphones,Electronics,4
+CUST-07,P02,Mechanical Keyboard,Electronics,5
+CUST-07,P03,Gaming Mouse,Electronics,5
+CUST-07,P04,USB-C Hub,Electronics,5
+CUST-07,P11,Yoga Mat,Fitness,2
+CUST-07,P13,Foam Roller,Fitness,1
+CUST-08,P01,Wireless Headphones,Electronics,5
+CUST-08,P03,Gaming Mouse,Electronics,5
+CUST-08,P04,USB-C Hub,Electronics,4
+CUST-08,P05,Laptop Stand,Electronics,5
+CUST-08,P09,Insulated Mug,Home & Kitchen,4
+CUST-08,P12,Resistance Bands,Fitness,2
+CUST-08,P14,Smart Water Bottle,Fitness,2
+CUST-09,P01,Wireless Headphones,Electronics,4
+CUST-09,P02,Mechanical Keyboard,Electronics,5
+CUST-09,P04,USB-C Hub,Electronics,4
+CUST-09,P05,Laptop Stand,Electronics,5
+CUST-09,P13,Foam Roller,Fitness,3
+CUST-10,P01,Wireless Headphones,Electronics,4
+CUST-10,P02,Mechanical Keyboard,Electronics,5
+CUST-10,P04,USB-C Hub,Electronics,5
+CUST-10,P05,Laptop Stand,Electronics,4
+CUST-10,P08,Milk Frother,Home & Kitchen,2
+CUST-10,P10,Air Fryer,Home & Kitchen,2
+CUST-11,P06,Espresso Machine,Home & Kitchen,5
+CUST-11,P07,Coffee Grinder,Home & Kitchen,5
+CUST-11,P08,Milk Frother,Home & Kitchen,4
+CUST-11,P10,Air Fryer,Home & Kitchen,5
+CUST-12,P04,USB-C Hub,Electronics,2
+CUST-12,P09,Insulated Mug,Home & Kitchen,4
+CUST-13,P07,Coffee Grinder,Home & Kitchen,5
+CUST-13,P08,Milk Frother,Home & Kitchen,5
+CUST-13,P10,Air Fryer,Home & Kitchen,5
+CUST-14,P06,Espresso Machine,Home & Kitchen,5
+CUST-14,P08,Milk Frother,Home & Kitchen,5
+CUST-14,P13,Foam Roller,Fitness,3
+CUST-14,P14,Smart Water Bottle,Fitness,3
+CUST-15,P03,Gaming Mouse,Electronics,1
+CUST-15,P06,Espresso Machine,Home & Kitchen,5
+CUST-15,P07,Coffee Grinder,Home & Kitchen,4
+CUST-15,P08,Milk Frother,Home & Kitchen,4
+CUST-15,P09,Insulated Mug,Home & Kitchen,5
+CUST-15,P10,Air Fryer,Home & Kitchen,5
+CUST-16,P03,Gaming Mouse,Electronics,1
+CUST-16,P06,Espresso Machine,Home & Kitchen,5
+CUST-16,P07,Coffee Grinder,Home & Kitchen,4
+CUST-16,P08,Milk Frother,Home & Kitchen,5
+CUST-16,P09,Insulated Mug,Home & Kitchen,5
+CUST-16,P10,Air Fryer,Home & Kitchen,5
+CUST-17,P03,Gaming Mouse,Electronics,1
+CUST-17,P04,USB-C Hub,Electronics,1
+CUST-17,P06,Espresso Machine,Home & Kitchen,5
+CUST-17,P07,Coffee Grinder,Home & Kitchen,5
+CUST-17,P08,Milk Frother,Home & Kitchen,4
+CUST-17,P09,Insulated Mug,Home & Kitchen,5
+CUST-17,P10,Air Fryer,Home & Kitchen,5
+CUST-17,P11,Yoga Mat,Fitness,3
+CUST-18,P02,Mechanical Keyboard,Electronics,2
+CUST-18,P03,Gaming Mouse,Electronics,2
+CUST-18,P06,Espresso Machine,Home & Kitchen,5
+CUST-18,P07,Coffee Grinder,Home & Kitchen,5
+CUST-18,P09,Insulated Mug,Home & Kitchen,5
+CUST-18,P11,Yoga Mat,Fitness,2
+CUST-18,P12,Resistance Bands,Fitness,2
+CUST-18,P13,Foam Roller,Fitness,3
+CUST-18,P14,Smart Water Bottle,Fitness,3
+CUST-19,P01,Wireless Headphones,Electronics,3
+CUST-19,P03,Gaming Mouse,Electronics,2
+CUST-19,P06,Espresso Machine,Home & Kitchen,5
+CUST-19,P07,Coffee Grinder,Home & Kitchen,4
+CUST-19,P08,Milk Frother,Home & Kitchen,5
+CUST-19,P10,Air Fryer,Home & Kitchen,5
+CUST-20,P03,Gaming Mouse,Electronics,3
+CUST-20,P06,Espresso Machine,Home & Kitchen,5
+CUST-20,P07,Coffee Grinder,Home & Kitchen,4
+CUST-20,P09,Insulated Mug,Home & Kitchen,4
+CUST-21,P06,Espresso Machine,Home & Kitchen,2
+CUST-21,P07,Coffee Grinder,Home & Kitchen,2
+CUST-21,P11,Yoga Mat,Fitness,4
+CUST-21,P12,Resistance Bands,Fitness,5
+CUST-21,P13,Foam Roller,Fitness,4
+CUST-21,P14,Smart Water Bottle,Fitness,4
+CUST-22,P02,Mechanical Keyboard,Electronics,2
+CUST-22,P11,Yoga Mat,Fitness,5
+CUST-22,P12,Resistance Bands,Fitness,5
+CUST-22,P14,Smart Water Bottle,Fitness,5
+CUST-22,P15,Dumbbell Set,Fitness,5
+CUST-23,P01,Wireless Headphones,Electronics,2
+CUST-23,P02,Mechanical Keyboard,Electronics,3
+CUST-23,P11,Yoga Mat,Fitness,5
+CUST-23,P12,Resistance Bands,Fitness,5
+CUST-23,P13,Foam Roller,Fitness,5
+CUST-23,P14,Smart Water Bottle,Fitness,5
+CUST-24,P08,Milk Frother,Home & Kitchen,1
+CUST-24,P11,Yoga Mat,Fitness,5
+CUST-24,P12,Resistance Bands,Fitness,4
+CUST-24,P13,Foam Roller,Fitness,5
+CUST-24,P14,Smart Water Bottle,Fitness,4
+CUST-25,P11,Yoga Mat,Fitness,5
+CUST-25,P12,Resistance Bands,Fitness,5
+CUST-25,P14,Smart Water Bottle,Fitness,4
+CUST-25,P15,Dumbbell Set,Fitness,5
+CUST-26,P02,Mechanical Keyboard,Electronics,3
+CUST-26,P10,Air Fryer,Home & Kitchen,3
+CUST-26,P14,Smart Water Bottle,Fitness,5
+CUST-27,P04,USB-C Hub,Electronics,4
+CUST-27,P10,Air Fryer,Home & Kitchen,2
+CUST-27,P11,Yoga Mat,Fitness,5
+CUST-27,P12,Resistance Bands,Fitness,5
+CUST-27,P13,Foam Roller,Fitness,5
+CUST-27,P15,Dumbbell Set,Fitness,4
+CUST-28,P01,Wireless Headphones,Electronics,4
+CUST-28,P04,USB-C Hub,Electronics,2
+CUST-28,P05,Laptop Stand,Electronics,3
+CUST-28,P11,Yoga Mat,Fitness,5
+CUST-28,P12,Resistance Bands,Fitness,5
+CUST-28,P15,Dumbbell Set,Fitness,5
+CUST-29,P09,Insulated Mug,Home & Kitchen,1
+CUST-29,P11,Yoga Mat,Fitness,4
+CUST-29,P12,Resistance Bands,Fitness,4
+CUST-29,P13,Foam Roller,Fitness,5
+CUST-29,P14,Smart Water Bottle,Fitness,5
+CUST-29,P15,Dumbbell Set,Fitness,4
+CUST-30,P01,Wireless Headphones,Electronics,2
+CUST-30,P03,Gaming Mouse,Electronics,2
+CUST-30,P04,USB-C Hub,Electronics,3
+CUST-30,P05,Laptop Stand,Electronics,3
+CUST-30,P08,Milk Frother,Home & Kitchen,3
+CUST-30,P10,Air Fryer,Home & Kitchen,3
+CUST-30,P12,Resistance Bands,Fitness,4
+CUST-30,P14,Smart Water Bottle,Fitness,4
+CUST-30,P15,Dumbbell Set,Fitness,5

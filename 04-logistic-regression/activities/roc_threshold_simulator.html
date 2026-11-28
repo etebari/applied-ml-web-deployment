@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive ROC Curve & Classification Threshold Simulator</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: #111827;
+      --card-inner: #0b1120;
+      --border: #1e293b;
+      --border-light: #334155;
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+
+      /* Strict Outcome Color Palette */
+      --tp-green: #10b981;      /* True Positive: Green */
+      --tn-blue: #3b82f6;       /* True Negative: Blue */
+      --fn-red: #ef4444;        /* False Negative: Red (Missed Cancer) */
+      --fp-orange: #f97316;     /* False Positive: Orange (False Alarm) */
+
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--card-inner);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .preset-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-dim);
+      padding: 0 4px;
+    }
+
+    button.btn {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid var(--border-light);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button.btn:hover {
+      background: #334155;
+      color: #fff;
+    }
+
+    button.btn.active-milestone {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--tp-green);
+      color: #34d399;
+    }
+
+    button.btn.active-milestone:hover {
+      background: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Card Panels */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* TOP SECTION - Patient Distribution */
+    .top-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .threshold-display-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border-light);
+      padding: 6px 14px;
+      border-radius: 8px;
+    }
+
+    .threshold-display-badge .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: var(--card-inner);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: ew-resize;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 4px 0;
+    }
+
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 4px;
+      background: #1e293b;
+      outline: none;
+      cursor: ew-resize;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+      border: 2px solid #090d16;
+      cursor: ew-resize;
+    }
+
+    .fine-tune-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-step {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: #1e293b;
+      border: 1px solid var(--border-light);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-step:hover {
+      background: #334155;
+    }
+
+    /* Dynamic Patient Legend */
+    .patient-legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .legend-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-inner);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .legend-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .legend-chip .count {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    /* MIDDLE SECTION GRID: Matrix & ROC Curve */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .middle-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Confusion Matrix */
+    .col-matrix {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .banner {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+
+    .banner-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--tp-green);
+      color: #34d399;
+    }
+
+    .banner-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--fn-red);
+      color: #fca5a5;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cell {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 95px;
+    }
+
+    .cell-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cell-val {
+      font-family: monospace;
+      font-size: 32px;
+      font-weight: 900;
+      margin: 4px 0;
+    }
+
+    .cell-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* ROC Curve Container */
+    .col-roc {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roc-canvas-container {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: var(--card-inner);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .roc-readouts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--card-inner);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .readout-item .label {
+      font-size: 9px;
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .readout-item .value {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* BOTTOM SECTION: Metrics, Cost & Table */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .col-metrics {
+      grid-column: span 4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-cost {
+      grid-column: span 3;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .col-table {
+      grid-column: span 5;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 1080px) {
+      .col-metrics, .col-cost, .col-table {
+        grid-column: span 12;
+      }
+    }
+
+    .metrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .metric-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-row-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .prog-bar {
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      transition: width 0.1s ease;
+    }
+
+    /* Cost Box */
+    .cost-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .cost-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-grp label {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .input-grp input {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #fff;
+      font-size: 12px;
+      font-family: monospace;
+    }
+
+    .cost-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      margin-top: auto;
+    }
+
+    .cost-result .val {
+      font-size: 24px;
+      font-weight: 900;
+      font-family: monospace;
+      color: #fbbf24;
+    }
+
+    /* Scikit Table */
+    .thresh-table-wrapper {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+    }
+
+    th {
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 6px 8px;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+
+    td {
+      padding: 5px 8px;
+      border-top: 1px solid var(--border);
+      color: #94a3b8;
+      font-family: monospace;
+    }
+
+    tr.active-row td {
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Tooltip */
+    #tooltip {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.1s ease;
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: #fff;
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="tooltip"></div>
+
+  <div class="container">
+
+    <!-- Header & Presets -->
+    <header>
+      <div class="title-group">
+        <span class="badge">Classification &amp; ROC Lab</span>
+        <h1>Interactive Classification Threshold &amp; ROC Simulator</h1>
+        <p>Explore the direct impact of decision thresholds on Sensitivity, False Alarms, and Medical Liability Costs (114 Test Patients: 42 Malignant, 72 Benign)</p>
+      </div>
+
+      <div class="presets">
+        <span class="preset-label">PRESETS:</span>
+        <button class="btn" onclick="applyPreset(0.50)">Default Cutoff (0.50)</button>
+        <button class="btn active-milestone" onclick="applyPreset(0.0615)">100% Recall Milestone (0.0615)</button>
+        <button class="btn" onclick="applyPreset(0.3154)">Youden Optimal J (0.3154)</button>
+        <button class="btn" onclick="applyPreset(0.5745)">High Precision (0.5745)</button>
+        <button class="btn" onclick="applyPreset(1.00)">Ultra-Conservative (1.00)</button>
+      </div>
+    </header>
+
+    <!-- TOP SECTION: PRIMARY VISUALIZATION (PATIENT PROBABILITY DISTRIBUTION) -->
+    <section class="card top-section">
+      <div class="top-header">
+        <div>
+          <h2>Individual Patient Probability Distribution (114 Patients: 42 Malignant, 72 Benign)</h2>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">
+            Click and drag directly on the canvas or move the slider below to shift the decision cutoff threshold.
+          </p>
+        </div>
+
+        <div class="threshold-display-badge">
+          <span style="font-size: 11px; color: var(--text-dim); font-weight: 700; text-transform: uppercase;">Decision Cutoff</span>
+          <span class="val" id="topThresholdVal">T = 0.5000</span>
+        </div>
+      </div>
+
+      <!-- Main Canvas -->
+      <div class="canvas-wrapper" id="patientCanvasWrapper">
+        <canvas id="patientCanvas"></canvas>
+      </div>
+
+      <!-- Synchronized Controls -->
+      <div class="slider-row">
+        <input type="range" id="thresholdSlider" min="0" max="1" step="0.001" value="0.5" oninput="onSliderMove(this.value)">
+        <div class="fine-tune-controls">
+          <button class="btn-step" onclick="stepThreshold(-0.01)">-</button>
+          <button class="btn-step" onclick="stepThreshold(0.01)">+</button>
+        </div>
+      </div>
+
+      <!-- Patient Dynamic Counts Legend -->
+      <div class="patient-legend">
+        <!-- TP: Green -->
+        <div class="legend-chip" style="border-left: 4px solid var(--tp-green);">
+          <div class="legend-chip-left">
+            <div class="dot-indicator" style="background: var(--tp-green); box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);"></div>
+            <div>
+              <strong style="color: #fff;">True Positives (TP)</strong>
+              <div style="font-size: 10px; color: var(--tp-green); font-weight: 600;">Cancer Detected (Correct)</div>
+            </div>
+          </div>
+          <span class="count" id="countTP" style="color: var(--tp-green);">39</span>
+        </div>
+
+        <!-- TN: Blue -->
+        <div class="legend-chip" style="border-left: 4px solid var(--tn-blue);">
+          <div class="legend-chip-left">
+            <div class="dot-indicator" style="background: var(--tn-blue); box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);"></div>
+            <div>
+              <strong style="color: #fff;">True Negatives (TN)</strong>
+              <div style="font-size: 10px; color: var(--tn-blue); font-weight: 600;">Benign Cleared (Correct)</div>
+            </div>
+          </div>
+          <span class="count" id="countTN" style="color: var(--tn-blue);">71</span>
+        </div>
+
+        <!-- FN: Red -->
+        <div class="legend-chip" style="border-left: 4px solid var(--fn-red);">
+          <div class="legend-chip-left">
+            <div class="dot-indicator" style="background: var(--fn-red); box-shadow: 0 0 8px rgba(239, 68, 68, 0.6); border: 1.5px solid #fff;"></div>
+            <div>
+              <strong style="color: #fff;">False Negatives (FN)</strong>
+              <div style="font-size: 10px; color: var(--fn-red); font-weight: 700;">Missed Cancers! (Danger)</div>
+            </div>
+          </div>
+          <span class="count" id="countFN" style="color: var(--fn-red);">3</span>
+        </div>
+
+        <!-- FP: Orange -->
+        <div class="legend-chip" style="border-left: 4px solid var(--fp-orange);">
+          <div class="legend-chip-left">
+            <div class="dot-indicator" style="background: var(--fp-orange); box-shadow: 0 0 8px rgba(249, 115, 22, 0.5); border: 1.5px solid #fff;"></div>
+            <div>
+              <strong style="color: #fff;">False Positives (FP)</strong>
+              <div style="font-size: 10px; color: var(--fp-orange); font-weight: 600;">False Alarm Biopsies</div>
+            </div>
+          </div>
+          <span class="count" id="countFP" style="color: var(--fp-orange);">1</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIDDLE SECTION: 2-COLUMN GRID (Confusion Matrix & ROC Curve) -->
+    <div class="middle-grid">
+
+      <!-- Left Column: Confusion Matrix -->
+      <section class="card col-matrix">
+        <h3 style="font-size: 15px; font-weight: 700; color: #fff;">Live Confusion Matrix (Actual vs Predicted)</h3>
+
+        <!-- Status Banner -->
+        <div id="statusBanner" class="banner banner-danger" style="border-left: 4px solid var(--fn-red);">
+          <span id="bannerIcon">&#9888;</span>
+          <span id="bannerText">3 Cancer Patients Missed! High Clinical Risk.</span>
+        </div>
+
+        <!-- 2x2 Matrix: TN (Blue), FP (Orange), FN (Red), TP (Green) -->
+        <div class="matrix-grid">
+          <!-- TN: Blue -->
+          <div class="cell" style="border-top: 4px solid var(--tn-blue);">
+            <div class="cell-header">
+              <span style="color: var(--tn-blue);">TN (Actual 0, Pred 0)</span>
+            </div>
+            <div class="cell-val" id="matTN" style="color: var(--tn-blue);">71</div>
+            <div class="cell-sub">Healthy patients cleared</div>
+          </div>
+
+          <!-- FP: Orange -->
+          <div class="cell" style="border-top: 4px solid var(--fp-orange);">
+            <div class="cell-header">
+              <span style="color: var(--fp-orange);">FP (Actual 0, Pred 1)</span>
+            </div>
+            <div class="cell-val" id="matFP" style="color: var(--fp-orange);">1</div>
+            <div class="cell-sub">Healthy patients sent for biopsy</div>
+          </div>
+
+          <!-- FN: Red -->
+          <div class="cell" style="border-top: 4px solid var(--fn-red); background: rgba(239, 68, 68, 0.05);">
+            <div class="cell-header">
+              <span style="color: var(--fn-red); font-weight: 800;">FN (Actual 1, Pred 0)</span>
+            </div>
+            <div class="cell-val" id="matFN" style="color: var(--fn-red);">3</div>
+            <div class="cell-sub" style="color: #fca5a5; font-weight: bold;">Missed cancer diagnoses</div>
+          </div>
+
+          <!-- TP: Green -->
+          <div class="cell" style="border-top: 4px solid var(--tp-green); background: rgba(16, 185, 129, 0.05);">
+            <div class="cell-header">
+              <span style="color: var(--tp-green); font-weight: 800;">TP (Actual 1, Pred 1)</span>
+            </div>
+            <div class="cell-val" id="matTP" style="color: var(--tp-green);">39</div>
+            <div class="cell-sub">Cancers caught &amp; treated</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Interactive ROC Curve -->
+      <section class="card col-roc">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+          <h3 style="font-size: 15px; font-weight: 700; color: #fff;">ROC Curve &amp; Operating Point</h3>
+          <span style="font-size: 12px; font-weight: 800; color: var(--tp-green); font-family: monospace;">AUC = 0.9960</span>
+        </div>
+
+        <div class="roc-canvas-container" id="rocCanvasWrapper">
+          <canvas id="rocCanvas"></canvas>
+        </div>
+
+        <!-- Readouts -->
+        <div class="roc-readouts">
+          <div class="readout-item">
+            <div class="label">TPR (Recall)</div>
+            <div class="value" id="rocTpr" style="color: var(--tp-green);">0.9286 (92.9%)</div>
+          </div>
+          <div class="readout-item">
+            <div class="label">FPR (False Alarm)</div>
+            <div class="value" id="rocFpr" style="color: var(--fp-orange);">0.0139 (1.4%)</div>
+          </div>
+          <div class="readout-item">
+            <div class="label">Specificity</div>
+            <div class="value" id="rocSpec" style="color: var(--tn-blue);">0.9861 (98.6%)</div>
+          </div>
+          <div class="readout-item">
+            <div class="label">Youden's J</div>
+            <div class="value" id="rocYouden" style="color: #fff;">0.9147</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- BOTTOM SECTION: 3-COLUMN DASHBOARD (Metrics, Cost, Threshold Table) -->
+    <div class="bottom-grid">
+
+      <!-- Column 1: Performance Metrics Progress Bars -->
+      <section class="card col-metrics">
+        <h3 style="font-size: 14px; font-weight: 700; color: #fff;">Performance Evaluation Metrics</h3>
+        <div class="metrics-list">
+          <div class="metric-row">
+            <div class="metric-row-header">
+              <span>Sensitivity / Recall:</span>
+              <span id="metricRecallText" style="color: var(--tp-green); font-family: monospace;">92.9%</span>
+            </div>
+            <div class="prog-bar"><div id="metricRecallBar" class="prog-fill" style="background: var(--tp-green); width: 92.9%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-row-header">
+              <span>False Positive Rate:</span>
+              <span id="metricFprText" style="color: var(--fp-orange); font-family: monospace;">1.4%</span>
+            </div>
+            <div class="prog-bar"><div id="metricFprBar" class="prog-fill" style="background: var(--fp-orange); width: 1.4%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-row-header">
+              <span>Precision:</span>
+              <span id="metricPrecisionText" style="color: #c084fc; font-family: monospace;">97.5%</span>
+            </div>
+            <div class="prog-bar"><div id="metricPrecisionBar" class="prog-fill" style="background: #c084fc; width: 97.5%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-row-header">
+              <span>F1-Score:</span>
+              <span id="metricF1Text" style="color: #38bdf8; font-family: monospace;">95.1%</span>
+            </div>
+            <div class="prog-bar"><div id="metricF1Bar" class="prog-fill" style="background: #38bdf8; width: 95.1%;"></div></div>
+          </div>
+
+          <div class="metric-row">
+            <div class="metric-row-header">
+              <span>Overall Accuracy:</span>
+              <span id="metricAccuracyText" style="color: var(--tn-blue); font-family: monospace;">96.5%</span>
+            </div>
+            <div class="prog-bar"><div id="metricAccuracyBar" class="prog-fill" style="background: var(--tn-blue); width: 96.5%;"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 2: Economic Cost Penalty -->
+      <section class="card col-cost">
+        <h3 style="font-size: 14px; font-weight: 700; color: #fff;">Clinical Cost Penalty</h3>
+        <div class="cost-box">
+          <div class="cost-inputs">
+            <div class="input-grp">
+              <label>Cost of Missed Cancer (FN)</label>
+              <input type="number" id="costFnInput" value="1000" step="50" oninput="updateCost()">
+            </div>
+            <div class="input-grp">
+              <label>Cost of False Alarm (FP)</label>
+              <input type="number" id="costFpInput" value="50" step="10" oninput="updateCost()">
+            </div>
+          </div>
+
+          <div class="cost-result">
+            <div>
+              <span style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">Total Penalty</span>
+              <div style="font-size: 10px; color: var(--text-muted);">(FN × $FN) + (FP × $FP)</div>
+            </div>
+            <div class="val" id="totalCostDisplay">$3,050</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Column 3: Scikit-Learn 8-Threshold Table -->
+      <section class="card col-table">
+        <h3 style="font-size: 14px; font-weight: 700; color: #fff;">Scikit-Learn ROC Threshold Breakpoints</h3>
+        <div class="thresh-table-wrapper">
+          <table id="thresholdTable">
+            <thead>
+              <tr>
+                <th>Threshold (T)</th>
+                <th>FPR</th>
+                <th>TPR (Recall)</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Injected by script -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <script>
+    // -------------------------------------------------------------------------
+    // CALIBRATED PATIENT DATA (114 Patients: 42 Malignant, 72 Benign)
+    // Strictly adheres to the 8 scikit-learn ROC threshold steps:
+    // 1. T > 1.0 (inf): TP=0, FN=42, FP=0, TN=72
+    // 2. T = 1.0000:   TP=1, FN=41, FP=0, TN=72  <-- EXACTLY 1 PATIENT AT 1.000
+    // 3. T = 0.5745:   TP=39, FN=3, FP=0, TN=72
+    // 4. T = 0.5075:   TP=39, FN=3, FP=1, TN=71
+    // 5. T = 0.3154:   TP=41, FN=1, FP=1, TN=71
+    // 6. T = 0.0668:   TP=41, FN=1, FP=10, TN=62
+    // 7. T = 0.0615:   TP=42, FN=0, FP=10, TN=62 (100% Recall Milestone)
+    // 8. T = 2.40e-8:  TP=42, FN=0, FP=72, TN=0
+    // -------------------------------------------------------------------------
+    const patients = [];
+
+    // --- MALIGNANT PATIENTS (Total 42) ---
+    // 1 patient at 100% confidence (T=1.0000 -> TP=1)
+    patients.push({ id: 1, isMalignant: true, prob: 1.0000, yJitter: 0.5 });
+
+    // 38 patients strictly between 0.5745 and 0.9999 (T=0.5745 -> TP=39)
+    const mal38 = [
+      0.5745, 0.589, 0.605, 0.622, 0.641, 0.662, 0.684, 0.708, 0.730, 0.752,
+      0.775, 0.798, 0.819, 0.838, 0.855, 0.871, 0.885, 0.898, 0.910, 0.921,
+      0.931, 0.940, 0.948, 0.955, 0.962, 0.968, 0.973, 0.978, 0.982, 0.986,
+      0.989, 0.992, 0.994, 0.996, 0.9975, 0.9985, 0.9992, 0.9997
+    ];
+    mal38.forEach((p, idx) => {
+      patients.push({
+        id: idx + 2,
+        isMalignant: true,
+        prob: p,
+        yJitter: 0.12 + ((idx * 7) % 13) * 0.06
+      });
+    });
+
+    // 2 patients between 0.3154 and 0.5074 (T=0.3154 -> TP=41)
+    patients.push({ id: 40, isMalignant: true, prob: 0.31539, yJitter: 0.32 });
+    patients.push({ id: 41, isMalignant: true, prob: 0.34500, yJitter: 0.68 });
+
+    // 1 patient between 0.0615 and 0.0667 (T=0.0615 -> TP=42 / 100% Recall)
+    patients.push({ id: 42, isMalignant: true, prob: 0.061525, yJitter: 0.5 });
+
+
+    // --- BENIGN PATIENTS (Total 72) ---
+    // 1 false alarm patient between 0.5075 and 0.5744 (T=0.5075 -> FP=1)
+    patients.push({ id: 43, isMalignant: false, prob: 0.507477, yJitter: 0.5 });
+
+    // 9 false alarm patients between 0.0668 and 0.3153 (T=0.0668 -> FP=10)
+    const ben9 = [0.0668, 0.091, 0.118, 0.149, 0.182, 0.218, 0.252, 0.281, 0.308];
+    ben9.forEach((p, idx) => {
+      patients.push({
+        id: idx + 44,
+        isMalignant: false,
+        prob: p,
+        yJitter: 0.18 + ((idx * 5) % 9) * 0.075
+      });
+    });
+
+    // 62 safe benign patients strictly below 0.0615 (down to 2.4e-8)
+    for (let i = 0; i < 62; i++) {
+      const p = Math.pow((i + 1) / 63, 2.5) * 0.055 + 0.000000024;
+      patients.push({
+        id: i + 53,
+        isMalignant: false,
+        prob: p,
+        yJitter: 0.1 + ((i * 11) % 17) * 0.048
+      });
+    }
+
+    // Exact 8 threshold coordinates from scikit-learn
+    const rocTableData = [
+      { thresh: Infinity, threshStr: "inf", fpr: 0.0000, tpr: 0.0000, target: 1.0001 },
+      { thresh: 1.0000, threshStr: "1.0000", fpr: 0.0000, tpr: 1/42, target: 1.0000 },
+      { thresh: 0.5745, threshStr: "0.5745", fpr: 0.0000, tpr: 39/42, target: 0.5745 },
+      { thresh: 0.5075, threshStr: "0.5075", fpr: 1/72, tpr: 39/42, target: 0.5075 },
+      { thresh: 0.3154, threshStr: "0.3154", fpr: 1/72, tpr: 41/42, target: 0.3154 },
+      { thresh: 0.0668, threshStr: "0.0668", fpr: 10/72, tpr: 41/42, target: 0.0668 },
+      { thresh: 0.0615, threshStr: "0.0615", fpr: 10/72, tpr: 42/42, target: 0.0615 },
+      { thresh: 2.4e-8, threshStr: "2.40e-8", fpr: 1.0000, tpr: 1.0000, target: 0.0000 }
+    ];
+
+    // State Variables
+    let currentThreshold = 0.50;
+    let isDraggingThreshold = false;
+
+    // DOM Elements
+    const patientCanvas = document.getElementById('patientCanvas');
+    const rocCanvas = document.getElementById('rocCanvas');
+    const slider = document.getElementById('thresholdSlider');
+    const topThreshVal = document.getElementById('topThresholdVal');
+    const tooltip = document.getElementById('tooltip');
+
+    const countTP = document.getElementById('countTP');
+    const countFP = document.getElementById('countFP');
+    const countTN = document.getElementById('countTN');
+    const countFN = document.getElementById('countFN');
+
+    const matTP = document.getElementById('matTP');
+    const matFP = document.getElementById('matFP');
+    const matTN = document.getElementById('matTN');
+    const matFN = document.getElementById('matFN');
+
+    const statusBanner = document.getElementById('statusBanner');
+    const bannerIcon = document.getElementById('bannerIcon');
+    const bannerText = document.getElementById('bannerText');
+
+    const rocTpr = document.getElementById('rocTpr');
+    const rocFpr = document.getElementById('rocFpr');
+    const rocSpec = document.getElementById('rocSpec');
+    const rocYouden = document.getElementById('rocYouden');
+
+    const metricRecallText = document.getElementById('metricRecallText');
+    const metricRecallBar = document.getElementById('metricRecallBar');
+    const metricFprText = document.getElementById('metricFprText');
+    const metricFprBar = document.getElementById('metricFprBar');
+    const metricPrecisionText = document.getElementById('metricPrecisionText');
+    const metricPrecisionBar = document.getElementById('metricPrecisionBar');
+    const metricF1Text = document.getElementById('metricF1Text');
+    const metricF1Bar = document.getElementById('metricF1Bar');
+    const metricAccuracyText = document.getElementById('metricAccuracyText');
+    const metricAccuracyBar = document.getElementById('metricAccuracyBar');
+
+    const costFnInput = document.getElementById('costFnInput');
+    const costFpInput = document.getElementById('costFpInput');
+    const totalCostDisplay = document.getElementById('totalCostDisplay');
+
+    // Build Table DOM
+    const tbody = document.querySelector('#thresholdTable tbody');
+    rocTableData.forEach((row, i) => {
+      const tr = document.createElement('tr');
+      tr.id = `table-row-${i}`;
+      tr.innerHTML = `
+        <td>${row.threshStr}</td>
+        <td>${(row.fpr * 100).toFixed(1)}%</td>
+        <td>${(row.tpr * 100).toFixed(1)}%</td>
+        <td><button class="btn" style="padding:2px 8px; font-size:10px;" onclick="applyPreset(${row.target})">Select</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    // -------------------------------------------------------------------------
+    // CORE METRICS CALCULATION
+    // -------------------------------------------------------------------------
+    function computeMetrics(t) {
+      let tp = 0, fp = 0, tn = 0, fn = 0;
+
+      patients.forEach(pt => {
+        const pred = pt.prob >= t;
+        if (pt.isMalignant) {
+          if (pred) tp++;
+          else fn++;
+        } else {
+          if (pred) fp++;
+          else tn++;
+        }
+      });
+
+      const total = patients.length;
+      const tpr = tp / (tp + fn);
+      const fpr = fp / (fp + tn);
+      const spec = 1 - fpr;
+      const prec = (tp + fp) > 0 ? tp / (tp + fp) : 1;
+      const f1 = (prec + tpr) > 0 ? (2 * prec * tpr) / (prec + tpr) : 0;
+      const acc = (tp + tn) / total;
+      const youden = tpr - fpr;
+
+      return { tp, fp, tn, fn, tpr, fpr, spec, prec, f1, acc, youden, total };
+    }
+
+    function updateAll() {
+      const m = computeMetrics(currentThreshold);
+
+      // Slider & readout
+      slider.value = currentThreshold;
+      topThreshVal.innerText = `T = ${currentThreshold.toFixed(4)}`;
+
+      // Patient Chips
+      countTP.innerText = m.tp;
+      countFP.innerText = m.fp;
+      countTN.innerText = m.tn;
+      countFN.innerText = m.fn;
+
+      // Confusion Matrix
+      matTP.innerText = m.tp;
+      matFP.innerText = m.fp;
+      matTN.innerText = m.tn;
+      matFN.innerText = m.fn;
+
+      // Status Banner
+      if (m.fn === 0) {
+        statusBanner.className = 'banner banner-success';
+        statusBanner.style.borderLeft = '4px solid var(--tp-green)';
+        bannerIcon.innerHTML = '&#10003;';
+        bannerText.innerText = 'Clinical Milestone Achieved: Zero Missed Cancers! (FN = 0)';
+      } else {
+        statusBanner.className = 'banner banner-danger';
+        statusBanner.style.borderLeft = '4px solid var(--fn-red)';
+        bannerIcon.innerHTML = '&#9888;';
+        bannerText.innerText = `${m.fn} Cancer Patient${m.fn > 1 ? 's' : ''} Missed! High Clinical Risk.`;
+      }
+
+      // ROC stats
+      rocTpr.innerText = `${m.tpr.toFixed(4)} (${(m.tpr * 100).toFixed(1)}%)`;
+      rocFpr.innerText = `${m.fpr.toFixed(4)} (${(m.fpr * 100).toFixed(1)}%)`;
+      rocSpec.innerText = `${m.spec.toFixed(4)} (${(m.spec * 100).toFixed(1)}%)`;
+      rocYouden.innerText = m.youden.toFixed(4);
+
+      // Metric bars
+      metricRecallText.innerText = (m.tpr * 100).toFixed(1) + '%';
+      metricRecallBar.style.width = (m.tpr * 100) + '%';
+
+      metricFprText.innerText = (m.fpr * 100).toFixed(1) + '%';
+      metricFprBar.style.width = (m.fpr * 100) + '%';
+
+      metricPrecisionText.innerText = (m.prec * 100).toFixed(1) + '%';
+      metricPrecisionBar.style.width = (m.prec * 100) + '%';
+
+      metricF1Text.innerText = (m.f1 * 100).toFixed(1) + '%';
+      metricF1Bar.style.width = (m.f1 * 100) + '%';
+
+      metricAccuracyText.innerText = (m.acc * 100).toFixed(1) + '%';
+      metricAccuracyBar.style.width = (m.acc * 100) + '%';
+
+      // Cost Calculation
+      updateCost();
+
+      // Highlight Table Row
+      highlightTableRow();
+
+      // Draw both canvases
+      drawPatientPlot(currentThreshold);
+      drawRocPlot(m.fpr, m.tpr);
+    }
+
+    function updateCost() {
+      const m = computeMetrics(currentThreshold);
+      const cFn = parseFloat(costFnInput.value) || 0;
+      const cFp = parseFloat(costFpInput.value) || 0;
+      const totalCost = (m.fn * cFn) + (m.fp * cFp);
+      totalCostDisplay.innerText = '$' + totalCost.toLocaleString();
+    }
+
+    function highlightTableRow() {
+      rocTableData.forEach((row, i) => {
+        const el = document.getElementById(`table-row-${i}`);
+        if (!el) return;
+        el.className = '';
+      });
+
+      for (let i = 0; i < rocTableData.length; i++) {
+        if (currentThreshold >= rocTableData[i].thresh) {
+          const el = document.getElementById(`table-row-${i}`);
+          if (el) el.className = 'active-row';
+          break;
+        }
+      }
+    }
+
+    function onSliderMove(val) {
+      currentThreshold = parseFloat(val);
+      updateAll();
+    }
+
+    function stepThreshold(delta) {
+      currentThreshold = Math.max(0, Math.min(1, currentThreshold + delta));
+      updateAll();
+    }
+
+    function applyPreset(val) {
+      currentThreshold = Math.min(1.0, Math.max(0.0, val));
+      updateAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // CANVAS 1: PATIENT DISTRIBUTION STRIP
+    // -------------------------------------------------------------------------
+    function drawPatientPlot(t) {
+      const rect = patientCanvas.getBoundingClientRect();
+      patientCanvas.width = rect.width * window.devicePixelRatio;
+      patientCanvas.height = rect.height * window.devicePixelRatio;
+      const ctx = patientCanvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 40;
+      const padR = 40;
+      const padT = 32;
+      const padB = 40;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const threshX = padL + t * plotW;
+
+      // Shaded Background Zones
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.05)';
+      ctx.fillRect(padL, padT, threshX - padL, plotH);
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+      ctx.fillRect(threshX, padT, padL + plotW - threshX, plotH);
+
+      // Zone Labels
+      ctx.font = 'bold 10px -apple-system, sans-serif';
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.85)';
+      ctx.textAlign = 'left';
+      ctx.fillText('◄ PREDICTED BENIGN (CLEARED)', padL + 10, padT - 12);
+
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.85)';
+      ctx.textAlign = 'right';
+      ctx.fillText('PREDICTED MALIGNANT (BIOPSY) ►', padL + plotW - 10, padT - 12);
+
+      // Axis Line
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.stroke();
+
+      // Axis Ticks
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      for (let i = 0; i <= 10; i++) {
+        const x = padL + (plotW / 10) * i;
+        ctx.beginPath();
+        ctx.moveTo(x, padT + plotH);
+        ctx.lineTo(x, padT + plotH + 5);
+        ctx.stroke();
+        ctx.fillText((i / 10).toFixed(1), x, padT + plotH + 16);
+      }
+
+      // Draw Patient Dots
+      patients.forEach(pt => {
+        const px = padL + pt.prob * plotW;
+        const py = padT + (plotH * 0.12) + pt.yJitter * (plotH * 0.72);
+        const predMalignant = pt.prob >= t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+
+        if (pt.isMalignant) {
+          if (predMalignant) {
+            // TP: Solid Green
+            ctx.fillStyle = '#10b981';
+            ctx.fill();
+            ctx.strokeStyle = '#064e3b';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else {
+            // FN: Critical Red Alert
+            ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        } else {
+          if (!predMalignant) {
+            // TN: Solid Blue
+            ctx.fillStyle = '#3b82f6';
+            ctx.fill();
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else {
+            // FP: Warning Orange Alert
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.25)';
+            ctx.fill();
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+        }
+      });
+
+      // Draggable Vertical Threshold Cutoff Line
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(threshX, padT - 18);
+      ctx.lineTo(threshX, padT + plotH + 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Top circular grip
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(threshX, padT - 18, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Top handle text
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`T=${t.toFixed(3)}`, threshX, padT - 28);
+    }
+
+    // -------------------------------------------------------------------------
+    // CANVAS 2: ROC CURVE & OPERATING POINT
+    // -------------------------------------------------------------------------
+    function drawRocPlot(curFpr, curTpr) {
+      const rect = rocCanvas.getBoundingClientRect();
+      rocCanvas.width = rect.width * window.devicePixelRatio;
+      rocCanvas.height = rect.height * window.devicePixelRatio;
+      const ctx = rocCanvas.getContext('2d');
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 40;
+      const padR = 20;
+      const padT = 20;
+      const padB = 35;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid & Ticks
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const x = padL + (plotW / 4) * i;
+        const y = padT + (plotH / 4) * i;
+
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText((i * 0.25).toFixed(2), x, padT + plotH + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText((1 - i * 0.25).toFixed(2), padL - 6, y + 3);
+      }
+
+      // Titles
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('False Positive Rate (FPR)', padL + plotW / 2, h - 5);
+
+      ctx.save();
+      ctx.translate(12, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('TPR (Recall)', 0, 0);
+      ctx.restore();
+
+      // Diagonal reference (AUC = 0.50)
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      ctx.lineTo(padL + plotW, padT);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // ROC Curve Area Fill
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + plotH);
+      rocTableData.forEach(pt => {
+        const x = padL + pt.fpr * plotW;
+        const y = padT + (1 - pt.tpr) * plotH;
+        ctx.lineTo(x, y);
+      });
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.closePath();
+      ctx.fill();
+
+      // ROC Curve Stroke
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      rocTableData.forEach((pt, i) => {
+        const x = padL + pt.fpr * plotW;
+        const y = padT + (1 - pt.tpr) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Mark Static ROC Breakpoints
+      rocTableData.forEach(pt => {
+        if (pt.thresh === Infinity) return;
+        const x = padL + pt.fpr * plotW;
+        const y = padT + (1 - pt.tpr) * plotH;
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // MOVING OPERATING POINT ON ROC
+      const opX = padL + curFpr * plotW;
+      const opY = padT + (1 - curTpr) * plotH;
+
+      ctx.fillStyle = curTpr >= 1.0 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(239, 68, 68, 0.35)';
+      ctx.beginPath();
+      ctx.arc(opX, opY, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = curTpr >= 1.0 ? '#10b981' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(opX, opY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = 'bold 9px monospace';
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'left';
+      ctx.fillText(`(${curFpr.toFixed(3)}, ${curTpr.toFixed(3)})`, opX + 8, opY - 6);
+    }
+
+    // -------------------------------------------------------------------------
+    // INTERACTIVE DRAG & DROP FOR CANVAS
+    // -------------------------------------------------------------------------
+    function updateThresholdFromCoord(clientX) {
+      const rect = patientCanvas.getBoundingClientRect();
+      const padL = 40;
+      const padR = 40;
+      const plotW = rect.width - padL - padR;
+
+      const clickX = clientX - rect.left - padL;
+      let ratio = clickX / plotW;
+      ratio = Math.max(0, Math.min(1, ratio));
+      currentThreshold = parseFloat(ratio.toFixed(4));
+      updateAll();
+    }
+
+    patientCanvas.addEventListener('mousedown', (e) => {
+      isDraggingThreshold = true;
+      updateThresholdFromCoord(e.clientX);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingThreshold) {
+        updateThresholdFromCoord(e.clientX);
+      } else {
+        handlePatientHover(e);
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingThreshold = false;
+    });
+
+    // Touch events for mobile/tablet
+    patientCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        isDraggingThreshold = true;
+        updateThresholdFromCoord(e.touches[0].clientX);
+      }
+    });
+
+    window.addEventListener('touchmove', (e) => {
+      if (isDraggingThreshold && e.touches.length > 0) {
+        updateThresholdFromCoord(e.touches[0].clientX);
+      }
+    });
+
+    window.addEventListener('touchend', () => {
+      isDraggingThreshold = false;
+    });
+
+    // Tooltip Hover on Patient Dots
+    function handlePatientHover(e) {
+      const rect = patientCanvas.getBoundingClientRect();
+      if (
+        e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom
+      ) {
+        tooltip.style.opacity = '0';
+        return;
+      }
+
+      const padL = 40;
+      const padR = 40;
+      const padT = 32;
+      const padB = 40;
+      const plotW = rect.width - padL - padR;
+      const plotH = rect.height - padT - padB;
+
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      let closest = null;
+      let minDist = 12;
+
+      patients.forEach(pt => {
+        const px = padL + pt.prob * plotW;
+        const py = padT + (plotH * 0.12) + pt.yJitter * (plotH * 0.72);
+        const dist = Math.hypot(mouseX - px, mouseY - py);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = pt;
+        }
+      });
+
+      if (closest) {
+        const predMalignant = closest.prob >= currentThreshold;
+        let outcomeText = '';
+        let outcomeColor = '';
+
+        if (closest.isMalignant) {
+          if (predMalignant) {
+            outcomeText = 'True Positive (TP) - Cancer Detected';
+            outcomeColor = '#10b981'; // Green
+          } else {
+            outcomeText = 'False Negative (FN) - MISSED CANCER!';
+            outcomeColor = '#ef4444'; // Red
+          }
+        } else {
+          if (!predMalignant) {
+            outcomeText = 'True Negative (TN) - Cleared Normal';
+            outcomeColor = '#3b82f6'; // Blue
+          } else {
+            outcomeText = 'False Positive (FP) - False Alarm Biopsy';
+            outcomeColor = '#f97316'; // Orange
+          }
+        }
+
+        tooltip.innerHTML = `
+          <strong>Patient #${closest.id} (${closest.isMalignant ? 'Actual Malignant' : 'Actual Benign'})</strong><br/>
+          P(Malignant): ${closest.prob.toFixed(4)}<br/>
+          Decision: ${predMalignant ? 'Classified Malignant' : 'Classified Benign'}<br/>
+          Outcome: <span style="color: ${outcomeColor}; font-weight: 800;">${outcomeText}</span>
+        `;
+        tooltip.style.left = `${e.pageX + 10}px`;
+        tooltip.style.top = `${e.pageY - 28}px`;
+        tooltip.style.opacity = '1';
+      } else {
+        tooltip.style.opacity = '0';
+      }
+    }
+
+    // Auto-Resize
+    window.addEventListener('resize', () => {
+      updateAll();
+    });
+
+    // Initial Load
+    window.onload = function() {
+      updateAll();
+    };
+  </script>
+</body>
+</html>

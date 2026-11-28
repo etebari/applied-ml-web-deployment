@@ -25,4 +25,4 @@ python -m pip install jupyterlab pandas numpy matplotlib scikit-learn openpyxl j
 python -m jupyterlab
 ```
 
-The tour price regression notebook also imports XGBoost and CatBoost. Install them with `python -m pip install xgboost catboost` before running that lab. Open each notebook in its own lab directory so its relative dataset paths resolve.
+The tour price regression notebook uses the older `squared=False` option for RMSE. For that lab, use a separate Python 3.11 environment and install `python -m pip install "scikit-learn==1.5.2" xgboost catboost` in addition to the notebook packages above. Open each notebook in its own lab directory so its relative dataset paths resolve.
